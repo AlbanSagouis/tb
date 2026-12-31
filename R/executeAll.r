@@ -15,7 +15,16 @@
 #' @export
 
 executeOne <- function(fullPath = NULL, echo = FALSE, local = TRUE) {
-  source(fullPath, encoding = 'UTF-8', echo = echo, local = local)
+  pathPrefix <- paste0(fullPath, ':')
+  tryCatch(
+    source(fullPath, encoding = 'UTF-8', echo = echo, local = local),
+    error = function(e) {
+      if (!startsWith(conditionMessage(e), pathPrefix)) {
+        e$message <- paste(pathPrefix, conditionMessage(e))
+      }
+      stop(e)
+    }
+  )
   # sys.source(fullPath, envir = new.env(), chdir = FALSE, keep.source = FALSE, keep.parse.data = FALSE, toplevel.env = topenv())
 }
 

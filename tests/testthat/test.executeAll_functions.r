@@ -31,3 +31,15 @@ test_that('ExecuteAll', {
     failure_message = 'executeAll did not succeed in creating the expected file.'
   )
 })
+
+
+test_that('Script errors include the path and the original message', {
+  folder <- tempfile()
+  dir.create(folder)
+  script <- file.path(folder, 'broken.R')
+  writeLines("stop('missing column')", script)
+
+  message <- paste0(script, ': missing column')
+  expect_error(executeOne(script), message, fixed = TRUE)
+  expect_error(executeAll(folder), message, fixed = TRUE)
+})
